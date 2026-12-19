@@ -1,5 +1,6 @@
 package se.springer.musicmodifier.presentation.library
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,6 +40,51 @@ class LibraryViewModel (
                     it.copy(
                         isLoading = false,
                         error = e.message ?: "Failed to load music library."
+                    )
+                }
+            }
+        }
+    }
+
+    fun importAudioFile(uri: Uri) {
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    isImporting = true,
+                    error = null,
+                    importError = null,
+                    message = null
+                )
+            }
+
+            try {
+                val importedTrack = repository.importAudioFile(uri)
+
+                if (importedTrack == null) {
+                    _uiState.update {
+                        it.copy(
+                            isImporting = false,
+                            importError = "Unsupported file or unable to import file"
+                        )
+                    }
+                    return@launch
+                }
+
+                val tracks = repository.getAudioTracks()
+
+                _uiState.update {
+                    it.copy(
+                        tracks = tracks,
+                        isImporting = false,
+                        importError = null,
+                        message = "Imported ${importedTrack.title}"
+                    )
+                }
+            } catch(e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isImporting = false,
+                        error = e.message ?: "Failed to import audio file"
                     )
                 }
             }

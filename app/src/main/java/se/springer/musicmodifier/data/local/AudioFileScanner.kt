@@ -2,7 +2,6 @@ package se.springer.musicmodifier.data.local
 
 import android.content.Context
 import android.net.Uri
-import android.os.Environment
 import se.springer.musicmodifier.data.model.AudioTrack
 import java.io.File
 
@@ -40,7 +39,7 @@ class AudioFileScanner(
                 AudioTrack(
                     id = file.absolutePath,
                     title = file.nameWithoutExtension,
-                    fileUrl = Uri.fromFile(file)
+                    fileUri = Uri.fromFile(file)
                 )
             }
             ?: emptyList();

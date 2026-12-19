@@ -1,5 +1,9 @@
 package se.springer.musicmodifier.presentation.library
 
+import android.widget.Space
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContract
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
@@ -32,6 +38,14 @@ fun LibraryScreen(
 ) {
     val uiState = viewModel.uiState.collectAsStateWithLifecycle()
 
+    val audioPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        uri?.let {
+            viewModel.importAudioFile(it)
+        }
+    }
+
     Scaffold { paddingValues ->
         Column(modifier = Modifier
             .fillMaxSize()
@@ -48,11 +62,60 @@ fun LibraryScreen(
                     style = MaterialTheme.typography.headlineMedium
                 )
 
-                TextButton(
-                    onClick = { viewModel.loadTracks() }
-                ) {
-                    Text("Refresh")
+                Row {
+                    TextButton(
+                        onClick = {
+                            audioPicker.launch(arrayOf("audio/*"))
+                        },
+                        enabled = !uiState.value.isImporting
+                    ) {
+                        Text("Import")
+                    }
+
+                    TextButton(
+                        onClick = { viewModel.loadTracks() }
+                    ) {
+                        Text("Refresh")
+                    }
                 }
+
+            }
+
+            if (uiState.value.isImporting) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        strokeWidth = 2.dp
+                    )
+
+                    Spacer(modifier = Modifier.width(12.dp))
+
+                    Text("Importing audio file...")
+                }
+            }
+
+//            uiState.value.error?.let { error ->
+//                Text(
+//                    text = error,
+//                    color = MaterialTheme.colorScheme.error
+//                )
+//            }
+            uiState.value.importError?.let { error ->
+                Text(
+                    text = error,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+
+            uiState.value.message?.let { message ->
+
+                Text(
+                    text = message,
+                    color = MaterialTheme.colorScheme.primary
+                )
             }
 
             Spacer(modifier = Modifier.height(16.dp))
