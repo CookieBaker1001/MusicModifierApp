@@ -12,13 +12,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ModifierInfo
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -27,12 +34,13 @@ import se.springer.musicmodifier.data.model.AudioTrack
 @Composable
 fun AudioTrackItem(
     track: AudioTrack,
-    onClick: () -> Unit
+    onPlay: () -> Unit,
+    onDelete: () -> Unit
 ) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .clickable(onClick = onPlay),
         elevation = CardDefaults.cardElevation(
             defaultElevation = 2.dp
         )
@@ -76,6 +84,24 @@ fun AudioTrackItem(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+
+            IconButton(onClick = onDelete) {
+                Icon(
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = "Delete track"
+                )
+            }
+
+//            Button(
+//                colors = ButtonColors(
+//                    contentColor = Color.Gray,
+//                    containerColor = Color.Gray,
+//                    disabledContainerColor = Color.Black,
+//                    disabledContentColor = Color.Black
+//                )
+//            ) {
+//                Text(text = "🗑️")
+//            }
         }
     }
 }

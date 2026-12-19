@@ -1,7 +1,6 @@
 package se.springer.musicmodifier.presentation.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -35,6 +34,15 @@ fun MusicQuizApp (
                     navController.navigate(Routes.PLAYER) {
                         launchSingleTop = true
                     }
+                },
+                onPlayerMove = {
+                    navController.navigate(Routes.PLAYER) {
+                        launchSingleTop = true
+                    }
+                },
+                onDeleteTrack = { track ->
+                    playerViewModel.stopIfPlaying(track)
+                    libraryViewModel.deleteTrack(track)
                 }
             )
         }

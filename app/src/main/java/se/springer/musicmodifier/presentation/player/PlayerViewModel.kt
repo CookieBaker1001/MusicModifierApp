@@ -42,6 +42,12 @@ class PlayerViewModel(
         audioPlayerManager.setPlaybackSpeed(speed)
     }
 
+    fun stopIfPlaying(track: AudioTrack) {
+        if (playbackState.value.currentTrack?.id == track.id) {
+            audioPlayerManager.stop()
+        }
+    }
+
     override fun onCleared() {
         super.onCleared()
         audioPlayerManager.release()

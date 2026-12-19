@@ -86,4 +86,21 @@ class AudioStorageManager(
 
         return destination
     }
+
+    suspend fun deleteAudioFile(uri: Uri): Boolean =
+        withContext(Dispatchers.IO) {
+            val path = uri.path ?: return@withContext false
+            val file = File(path).canonicalFile
+
+            val musicDirectory = File(
+                context.filesDir,
+                "music"
+            ).canonicalFile
+
+            if (file.parentFile != musicDirectory || !file.isFile) {
+                return@withContext false
+            }
+
+            file.delete()
+        }
 }

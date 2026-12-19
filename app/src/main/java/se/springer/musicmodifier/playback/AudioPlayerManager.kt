@@ -108,4 +108,10 @@ class AudioPlayerManager(
             )
         }
     }
+
+    fun stop() {
+        player.stop()
+        player.clearMediaItems()
+        _playbackState.value = PlaybackState()
+    }
 }

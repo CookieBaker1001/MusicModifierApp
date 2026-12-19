@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import se.springer.musicmodifier.data.model.AudioTrack
 import se.springer.musicmodifier.domain.repository.AudioRepository
 
 class LibraryViewModel (
@@ -86,6 +87,28 @@ class LibraryViewModel (
                         isImporting = false,
                         error = e.message ?: "Failed to import audio file"
                     )
+                }
+            }
+        }
+    }
+
+    fun deleteTrack(track: AudioTrack) {
+        viewModelScope.launch {
+            try {
+                val deleted = repository.deleteAudioTrack(track)
+
+                if (deleted) {
+                    loadTracks()
+                } else {
+                    _uiState.update {
+                        it.copy(
+                            error = "Could not delete the audio file."
+                        )
+                    }
+                }
+            } catch(e: Exception) {
+                _uiState.update {
+                    it.copy(error = "Failed to delete track: ${e.message}")
                 }
             }
         }

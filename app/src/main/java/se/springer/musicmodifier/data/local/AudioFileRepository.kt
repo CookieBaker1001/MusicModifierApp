@@ -27,4 +27,10 @@ class AudioFileRepository(
             fileUri = Uri.fromFile(importedFile),
         )
     }
+
+    override suspend fun deleteAudioTrack(
+        track: AudioTrack
+    ): Boolean {
+        return storageManager.deleteAudioFile(track.fileUri)
+    }
 }

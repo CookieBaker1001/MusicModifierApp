@@ -35,7 +35,9 @@ import se.springer.musicmodifier.presentation.components.AudioTrackItem
 @Composable
 fun LibraryScreen(
     viewModel: LibraryViewModel,
-    onTrackSelected: (AudioTrack) -> Unit
+    onTrackSelected: (AudioTrack) -> Unit,
+    onPlayerMove: () -> Unit,
+    onDeleteTrack: (AudioTrack) -> Unit
 ) {
     val uiState = viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -51,35 +53,43 @@ fun LibraryScreen(
         Column(modifier = Modifier
             .fillMaxSize()
             .padding(paddingValues)
-            .padding(16.dp))
-        {
+            .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "Music Library",
+                style = MaterialTheme.typography.headlineMedium
+            )
+
+            Spacer(modifier = Modifier.padding(8.dp))
+
             Row(modifier = Modifier
                 .fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically)
-            {
-                Text(
-                    text = "Music Library",
-                    style = MaterialTheme.typography.headlineMedium
-                )
-
-                Row {
-                    TextButton(
-                        onClick = {
-                            audioPicker.launch(arrayOf("audio/*"))
-                        },
-                        enabled = !uiState.value.isImporting
-                    ) {
-                        Text("Import")
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TextButton(
+                    onClick = {
+                        onPlayerMove()
                     }
-
-                    TextButton(
-                        onClick = { viewModel.loadTracks() }
-                    ) {
-                        Text("Refresh")
-                    }
+                ) {
+                    Text("Player")
                 }
 
+                TextButton(
+                    onClick = {
+                        audioPicker.launch(arrayOf("audio/*"))
+                    },
+                    enabled = !uiState.value.isImporting
+                ) {
+                    Text("Import")
+                }
+
+                TextButton(
+                    onClick = { viewModel.loadTracks() }
+                ) {
+                    Text("Refresh")
+                }
             }
 
             if (uiState.value.isImporting) {
@@ -173,8 +183,11 @@ fun LibraryScreen(
                             ) { track ->
                                 AudioTrackItem(
                                     track = track,
-                                    onClick = {
+                                    onPlay = {
                                         onTrackSelected(track)
+                                    },
+                                    onDelete = {
+                                        onDeleteTrack(track)
                                     }
                                 )
                             }
