@@ -16,12 +16,19 @@ import androidx.compose.ui.tooling.preview.Preview
 import se.springer.musicmodifier.presentation.library.LibraryScreen
 import se.springer.musicmodifier.presentation.library.LibraryViewModel
 import se.springer.musicmodifier.presentation.library.LibraryViewModelFactory
+import se.springer.musicmodifier.presentation.navigation.MusicQuizApp
+import se.springer.musicmodifier.presentation.player.PlayerViewModel
+import se.springer.musicmodifier.presentation.player.PlayerViewModelFactory
 import se.springer.musicmodifier.ui.theme.MusicModifierTheme
 
 class MainActivity : ComponentActivity() {
 
     private val libraryViewModel: LibraryViewModel by viewModels {
         LibraryViewModelFactory(applicationContext)
+    }
+
+    private val playerViewModel: PlayerViewModel by viewModels {
+        PlayerViewModelFactory(applicationContext)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,8 +43,9 @@ class MainActivity : ComponentActivity() {
 //                    )
 //                }
 
-                LibraryScreen(
-                    viewModel = libraryViewModel
+                MusicQuizApp(
+                    libraryViewModel = libraryViewModel,
+                    playerViewModel = playerViewModel
                 )
             }
         }

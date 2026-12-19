@@ -34,7 +34,8 @@ import se.springer.musicmodifier.presentation.components.AudioTrackItem
 
 @Composable
 fun LibraryScreen(
-    viewModel: LibraryViewModel
+    viewModel: LibraryViewModel,
+    onTrackSelected: (AudioTrack) -> Unit
 ) {
     val uiState = viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -96,12 +97,6 @@ fun LibraryScreen(
                 }
             }
 
-//            uiState.value.error?.let { error ->
-//                Text(
-//                    text = error,
-//                    color = MaterialTheme.colorScheme.error
-//                )
-//            }
             uiState.value.importError?.let { error ->
                 Text(
                     text = error,
@@ -176,7 +171,12 @@ fun LibraryScreen(
                                 items = uiState.value.tracks,
                                 key = { track -> track.id }
                             ) { track ->
-                                AudioTrackItem(track)
+                                AudioTrackItem(
+                                    track = track,
+                                    onClick = {
+                                        onTrackSelected(track)
+                                    }
+                                )
                             }
                         }
                     }

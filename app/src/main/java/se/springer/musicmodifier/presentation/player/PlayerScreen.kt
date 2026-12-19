@@ -1,0 +1,178 @@
+package se.springer.musicmodifier.presentation.player
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+//import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+
+@Composable
+fun PlayerScreen(
+    viewModel: PlayerViewModel,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    //val state by viewModel.playbackState.collectAsState()
+    val state by viewModel.playbackState.collectAsStateWithLifecycle()
+
+    var sliderPosition by remember {
+        mutableFloatStateOf(0f)
+    }
+
+    var isSeeking by remember {
+        mutableStateOf(false)
+    }
+
+    LaunchedEffect(state.positionMs, isSeeking) {
+        if (!isSeeking) {
+            sliderPosition = state.positionMs.toFloat()
+        }
+    }
+
+    Scaffold { paddingValues ->
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                Button(onClick = onBack) {
+                    Text(">")
+                }
+            }
+
+            Text(text = "Now Playing")
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            Text(
+                text = state.currentTrack?.title ?: "No track selected"
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = state.currentTrack?.artist ?: "Unknown artist"
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            if (state.isBuffering) {
+                Text("Loading...")
+            } else {
+                Text(
+                    text = if (state.isPlaying) "Playing" else "Paused"
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Slider(
+                value = sliderPosition.coerceIn(
+                    0f,
+                    state.durationMs.coerceAtLeast(1L).toFloat()
+                ),
+                onValueChange = {
+                    isSeeking = true
+                    sliderPosition = it
+                },
+                onValueChangeFinished = {
+                    viewModel.seekTo(sliderPosition.toLong())
+                    isSeeking = false
+                },
+                valueRange = 0f..state.durationMs.coerceAtLeast(1L).toFloat(),
+                enabled = state.currentTrack != null &&
+                        state.durationMs > 0L,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(formatTime(state.positionMs))
+                Text(formatTime(state.durationMs))
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Button(
+                onClick = {
+                    if (state.isPlaying) {
+                        viewModel.pause()
+                    } else {
+                        viewModel.resume()
+                    }
+                },
+                enabled = state.currentTrack != null
+            ) {
+                Text(
+                    if (state.isPlaying) "Pause" else "Play"
+                )
+            }
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            Text("Playback speed: ${state.playbackSpeed}")
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                LazyRow(
+                    horizontalArrangement = Arrangement.Start
+                ) {
+                    items(
+                        items = listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 3f, 4f)
+                    ) { speed ->
+                        Button(
+                            modifier = Modifier.padding(horizontal = 8.dp),
+                            onClick = {
+                                viewModel.setPlayBackSpeed(speed)
+                            },
+                            enabled = state.currentTrack != null
+                        ) {
+                            Text("${speed}x")
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun formatTime(timeMs: Long) : String {
+    val totalSeconds = timeMs / 1000
+    val minutes = totalSeconds / 60
+    val seconds = totalSeconds % 60
+
+    return "%d:%02d".format(minutes, seconds)
+}
