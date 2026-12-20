@@ -8,10 +8,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.sharp.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
@@ -26,7 +34,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import se.springer.musicmodifier.R
 import se.springer.musicmodifier.playback.PlaybackMode
 
 @Composable
@@ -133,31 +145,44 @@ fun PlayerScreen(
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Button(
-                    onClick = {
-                        viewModel.playNormal()
-                    },
-                    enabled = state.currentTrack != null
+                IconButton(onClick = {
+                    viewModel.playReversed()
+                },
+                    enabled = state.preparedTrack != null && (state.playbackMode == PlaybackMode.NORMAL || !state.isPlaying)
                 ) {
-                    Text(text = "Play")
+                    Icon(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .rotate(180f),
+                        imageVector = Icons.Default.PlayArrow,
+                        contentDescription = "Play reversed button"
+                    )
                 }
 
-                Button(
-                    onClick = {
-                        viewModel.pause()
-                    },
+                IconButton(onClick = {
+                    viewModel.pause()
+                },
                     enabled = state.isPlaying
                 ) {
-                    Text(text = "Pause")
+                    Icon(
+                        modifier = Modifier
+                            .size(24.dp),
+                        painter = painterResource(R.drawable.pauseicon),
+                        contentDescription = "Pause button"
+                    )
                 }
 
-                Button(
-                    onClick = {
-                        viewModel.playReversed()
-                    },
-                    enabled = state.preparedTrack != null
+                IconButton(onClick = {
+                    viewModel.playNormal()
+                },
+                    enabled = state.currentTrack != null && (state.playbackMode == PlaybackMode.REVERSED || !state.isPlaying)
                 ) {
-                    Text(text = "Reverse")
+                    Icon(
+                        modifier = Modifier
+                            .size(48.dp),
+                        imageVector = Icons.Default.PlayArrow,
+                        contentDescription = "Play button"
+                    )
                 }
             }
 
