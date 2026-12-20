@@ -1,10 +1,6 @@
 package se.springer.musicmodifier.presentation.navigation
 
-import android.util.Log
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -25,28 +21,6 @@ fun MusicQuizApp (
 ) {
     val navController = rememberNavController()
 
-    val libraryState by libraryViewModel.uiState.collectAsStateWithLifecycle()
-
-    LaunchedEffect(libraryState.preparedTrack) {
-        Log.d("Logging", "Starting reversing process")
-        val preparedTrack = libraryState.preparedTrack
-            ?: return@LaunchedEffect
-
-        Log.d("Logging", "Reversing process (1)")
-
-        playerViewModel.playTrack(preparedTrack)
-
-        Log.d("Logging", "Reversing process (2)")
-
-        libraryViewModel.clearPreparedTrack()
-
-        Log.d("Logging", "Finished reversing process")
-
-        navController.navigate(Routes.PLAYER) {
-            launchSingleTop = true
-        }
-    }
-
     NavHost(
         navController = navController,
         startDestination = Routes.LIBRARY
@@ -55,12 +29,8 @@ fun MusicQuizApp (
             LibraryScreen(
                 viewModel = libraryViewModel,
                 onTrackSelected = { track ->
-//                    playerViewModel.playTrack(track)
-//
-//                    navController.navigate(Routes.PLAYER) {
-//                        launchSingleTop = true
-//                    }
-                    libraryViewModel.prepareTrack(track)
+                    playerViewModel.selectTrack(track)
+                    navController.navigate(Routes.PLAYER)
                 },
                 onPlayerMove = {
                     navController.navigate(Routes.PLAYER) {

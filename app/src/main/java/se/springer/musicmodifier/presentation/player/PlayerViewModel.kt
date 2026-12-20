@@ -2,17 +2,22 @@ package se.springer.musicmodifier.presentation.player
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import se.springer.musicmodifier.data.model.AudioTrack
-import se.springer.musicmodifier.data.model.PreparedAudioTrack
+import se.springer.musicmodifier.domain.repository.AudioRepository
 import se.springer.musicmodifier.playback.AudioPlayerManager
+import kotlin.coroutines.cancellation.CancellationException
 
 class PlayerViewModel(
-    private val audioPlayerManager: AudioPlayerManager
+    private val audioPlayerManager: AudioPlayerManager,
+    private val audioRepository: AudioRepository
 ) : ViewModel() {
     val playbackState = audioPlayerManager.playbackState
+
+    private var reversePreparationJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -23,8 +28,25 @@ class PlayerViewModel(
         }
     }
 
-    fun playTrack(track: PreparedAudioTrack) {
-        audioPlayerManager.play(track)
+    fun selectTrack(track: AudioTrack) {
+        reversePreparationJob?.cancel()
+
+        audioPlayerManager.selectTrack(track)
+
+        reversePreparationJob = viewModelScope.launch {
+            audioPlayerManager.setReversePreparing(true)
+
+            try {
+                val preparedTrack = audioRepository.prepareTrack(track)
+                audioPlayerManager.setPreparedTrack(preparedTrack)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                audioPlayerManager.setReversePreparationError(
+                    e.message ?: "Could not prepare reversed audio."
+                )
+            }
+        }
     }
 
     fun playNormal() {

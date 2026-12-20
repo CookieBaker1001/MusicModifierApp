@@ -11,12 +11,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-//import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -51,6 +52,7 @@ fun PlayerScreen(
     }
 
     Scaffold { paddingValues ->
+
         Column(
             modifier = modifier
                 .fillMaxSize()
@@ -111,7 +113,7 @@ fun PlayerScreen(
                     isSeeking = false
                 },
                 valueRange = 0f..state.durationMs.coerceAtLeast(1L).toFloat(),
-                enabled = state.preparedTrack != null &&
+                enabled = state.currentTrack != null &&
                         state.durationMs > 0L,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -135,7 +137,7 @@ fun PlayerScreen(
                     onClick = {
                         viewModel.playNormal()
                     },
-                    enabled = state.preparedTrack != null
+                    enabled = state.currentTrack != null
                 ) {
                     Text(text = "Play")
                 }
@@ -144,7 +146,7 @@ fun PlayerScreen(
                     onClick = {
                         viewModel.pause()
                     },
-                    enabled = state.preparedTrack != null && state.isPlaying
+                    enabled = state.isPlaying
                 ) {
                     Text(text = "Pause")
                 }
@@ -159,20 +161,17 @@ fun PlayerScreen(
                 }
             }
 
-//            Button(
-//                onClick = {
-//                    if (state.isPlaying) {
-//                        viewModel.pause()
-//                    } else {
-//                        viewModel.resume()
-//                    }
-//                },
-//                enabled = state.currentTrack != null
-//            ) {
-//                Text(
-//                    if (state.isPlaying) "Pause" else "Play"
-//                )
-//            }
+            if (state.isPreparingReverse) {
+                CircularProgressIndicator()
+                Text("Preparing reversed version...")
+            }
+
+            state.reverseError?.let { error ->
+                Text(
+                    text = error,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
 
             Spacer(modifier = Modifier.height(32.dp))
 
@@ -194,7 +193,7 @@ fun PlayerScreen(
                             onClick = {
                                 viewModel.setPlayBackSpeed(speed)
                             },
-                            enabled = state.preparedTrack != null
+                            enabled = state.currentTrack != null
                         ) {
                             Text("${speed}x")
                         }

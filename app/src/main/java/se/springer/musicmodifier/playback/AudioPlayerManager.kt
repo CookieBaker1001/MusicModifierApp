@@ -22,6 +22,8 @@ class AudioPlayerManager(
     private val _playbackState = MutableStateFlow(PlaybackState())
     val playbackState = _playbackState.asStateFlow()
 
+    private var loadedMode: PlaybackMode? = null
+
     init {
         player.addListener(object: Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -40,14 +42,6 @@ class AudioPlayerManager(
                 }
             }
 
-//            override fun onPositionDiscontinuity(
-//                oldPosition: Player.PositionInfo,
-//                newPosition: Player.PositionInfo,
-//                reason: Int
-//            ) {
-//                updateState()
-//            }
-
             override fun onMediaItemTransition(
                 mediaItem: MediaItem?,
                 reason: Int
@@ -57,29 +51,38 @@ class AudioPlayerManager(
         })
     }
 
-    fun play(track: PreparedAudioTrack) {
+    fun selectTrack(track: AudioTrack) {
+        player.stop()
+        player.clearMediaItems()
+
+        loadedMode = null
+
+        _playbackState.value = PlaybackState(
+            currentTrack = track
+        )
+    }
+
+    fun setPreparedTrack(track: PreparedAudioTrack) {
+        if (_playbackState.value.currentTrack?.id != track.originalTrack.id) {
+            return
+        }
+
         _playbackState.update {
             it.copy(
                 preparedTrack = track,
-                playbackMode = PlaybackMode.NORMAL,
-                positionMs = 0L
+                isPreparingReverse = false,
+                reverseError = null
             )
         }
-
-        player.setMediaItem(
-            MediaItem.fromUri(track.originalTrack.fileUri)
-        )
-
-        player.prepare()
-        player.play()
-        updateState()
     }
 
     fun playNormal() {
+        val track = _playbackState.value.currentTrack ?: return
         switchPlaybackMode(PlaybackMode.NORMAL)
     }
 
     fun playReverse() {
+        val track = _playbackState.value.preparedTrack ?: return
         switchPlaybackMode(PlaybackMode.REVERSED)
     }
 
@@ -139,18 +142,6 @@ class AudioPlayerManager(
                 positionMs = logicalPosition
             )
         }
-//        val duration = player.duration
-//            .takeIf { it != C.TIME_UNSET && it >= 0L }
-//            ?: 0L
-
-//        _playbackState.update {
-//            it.copy(
-//                isPlaying = player.isPlaying,
-//                isBuffering = player.playbackState == Player.STATE_BUFFERING,
-//                durationMs = duration,
-//                positionMs = player.currentPosition
-//            )
-//        }
     }
 
     fun stop() {
@@ -159,10 +150,35 @@ class AudioPlayerManager(
         _playbackState.value = PlaybackState()
     }
 
-    private fun switchPlaybackMode(mode: PlaybackMode) {
-        val track = _playbackState.value.preparedTrack ?: return
+    fun setReversePreparing(isPreparing: Boolean) {
+        _playbackState.update {
+            it.copy(
+                isPreparingReverse = isPreparing,
+                reverseError = null
+            )
+        }
+    }
 
-        if (_playbackState.value.playbackMode == mode) {
+    fun setReversePreparationError(message: String) {
+        _playbackState.update {
+            it.copy(
+                isPreparingReverse = false,
+                reverseError = message
+            )
+        }
+    }
+
+    private fun switchPlaybackMode(mode: PlaybackMode) {
+        val state = _playbackState.value
+        val originalTrack = state.currentTrack ?: return
+
+        val uri = when (mode) {
+            PlaybackMode.NORMAL -> originalTrack.fileUri
+            PlaybackMode.REVERSED ->
+                state.preparedTrack?.reversedFileUri ?: return
+        }
+
+        if (loadedMode == mode) {
             player.play()
             return
         }
@@ -171,35 +187,34 @@ class AudioPlayerManager(
             .takeIf { it != C.TIME_UNSET && it > 0L }
             ?: _playbackState.value.durationMs
 
-        val currentOriginalPosition = when (
-            _playbackState.value.playbackMode
-        ) {
-            PlaybackMode.NORMAL -> player.currentPosition
-            PlaybackMode.REVERSED -> duration - player.currentPosition
-        }
+        val currentPosition = if (loadedMode == null) {
+            0L
+        } else {
+            when (loadedMode) {
+                PlaybackMode.NORMAL -> player.currentPosition
+                PlaybackMode.REVERSED -> duration - player.currentPosition
+                null -> 0L
+            }
+        }.coerceIn(0L, duration)
 
         val newPosition = when (mode) {
-            PlaybackMode.NORMAL -> currentOriginalPosition
-            PlaybackMode.REVERSED -> duration - currentOriginalPosition
+            PlaybackMode.NORMAL -> currentPosition
+            PlaybackMode.REVERSED -> duration - currentPosition
         }
 
-        val uri = when (
-            mode
-        ) {
-            PlaybackMode.NORMAL -> track.originalTrack.fileUri
-            PlaybackMode.REVERSED -> track.reversedFileUri
-        }
+        player.setMediaItem(MediaItem.fromUri(uri))
+        player.prepare()
+        player.seekTo(newPosition)
+
+        loadedMode = mode
 
         _playbackState.update {
             it.copy(
                 playbackMode = mode,
-                positionMs = currentOriginalPosition
+                positionMs = currentPosition
             )
         }
 
-        player.setMediaItem(MediaItem.fromUri(uri))
-        player.seekTo(newPosition)
-        player.prepare()
         player.play()
         updateState()
     }

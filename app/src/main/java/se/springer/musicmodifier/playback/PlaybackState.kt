@@ -10,5 +10,9 @@ data class PlaybackState(
     val durationMs: Long = 0L,
     val positionMs: Long = 0L,
     val playbackSpeed: Float = 1f,
-    val playbackMode: PlaybackMode = PlaybackMode.NORMAL
+    val playbackMode: PlaybackMode = PlaybackMode.NORMAL,
+
+    val currentTrack: AudioTrack? = null,
+    val isPreparingReverse: Boolean = false,
+    val reverseError: String? = null
 )
