@@ -49,33 +49,13 @@ fun LibraryScreen(
 
     Scaffold { paddingValues ->
 
-        uiState.value.preparationError?.let { error ->
-            Text(
-                text = error,
-                color = MaterialTheme.colorScheme.error
-            )
-        }
-
-        if (uiState.value.isPreparingTrack) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                CircularProgressIndicator()
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text = "Preparing ${uiState.value.preparingTrackTitle}..."
-                )
-            }
-        }
-
-        Column(modifier = Modifier
-            .fillMaxSize()
-            .padding(paddingValues)
-            .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
             Text(
                 text = "Music Library",
@@ -84,15 +64,16 @@ fun LibraryScreen(
 
             Spacer(modifier = Modifier.padding(8.dp))
 
-            Row(modifier = Modifier
-                .fillMaxWidth(),
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 TextButton(
                     onClick = {
                         onPlayerMove()
-                    },
+                    }
                 ) {
                     Text("Player")
                 }
@@ -214,6 +195,35 @@ fun LibraryScreen(
                                 )
                             }
                         }
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier
+                    .padding(vertical = 8.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                uiState.value.preparationError?.let { error ->
+                    Text(
+                        text = error,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+
+                if (uiState.value.isPreparingTrack) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        CircularProgressIndicator()
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Text(
+                            text = "Preparing ${uiState.value.preparingTrackTitle}..."
+                        )
                     }
                 }
             }

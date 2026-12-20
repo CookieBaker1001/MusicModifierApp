@@ -37,6 +37,7 @@ class PlayerViewModel(
         reversePreparationJob?.cancel()
 
         audioPlayerManager.selectTrack(track)
+        audioPlayerManager.setPlaybackSpeed(1f)
 
         reversePreparationJob = viewModelScope.launch {
             audioPlayerManager.setReversePreparing(true)

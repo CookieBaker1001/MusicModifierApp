@@ -1,6 +1,8 @@
 package se.springer.musicmodifier.presentation.player
 
+import android.widget.Space
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -69,159 +72,190 @@ fun PlayerScreen(
             modifier = modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(24.dp),
+                .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
-            ) {
-                Button(onClick = onBack) {
-                    Text(">")
-                }
-            }
-
-            Text(text = "Now Playing")
-
-            Spacer(modifier = Modifier.height(32.dp))
-
             Text(
-                text = state.preparedTrack?.originalTrack?.title ?: "No track selected"
+                text = "Music Player",
+                style = MaterialTheme.typography.headlineMedium
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = state.preparedTrack?.originalTrack?.artist ?: "Unknown artist"
-            )
-
-            Spacer(modifier = Modifier.height(32.dp))
-
-            if (state.isBuffering) {
-                Text("Loading...")
-            } else {
-                Text(
-                    text = if (!state.isPlaying) "Paused" else when (state.playbackMode) {
-                        PlaybackMode.NORMAL -> "Playing"
-                        PlaybackMode.REVERSED -> "Reversing"
-                    }
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Slider(
-                value = sliderPosition.coerceIn(
-                    0f,
-                    state.durationMs.coerceAtLeast(1L).toFloat()
-                ),
-                onValueChange = {
-                    isSeeking = true
-                    sliderPosition = it
-                },
-                onValueChangeFinished = {
-                    viewModel.seekTo(sliderPosition.toLong())
-                    isSeeking = false
-                },
-                valueRange = 0f..state.durationMs.coerceAtLeast(1L).toFloat(),
-                enabled = state.currentTrack != null &&
-                        state.durationMs > 0L,
-                modifier = Modifier.fillMaxWidth()
-            )
+            Spacer(modifier = Modifier.padding(8.dp))
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(formatTime(state.positionMs))
-                Text(formatTime(state.durationMs))
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
+                modifier = Modifier
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = {
-                    viewModel.playReversed()
-                },
-                    enabled = state.preparedTrack != null && (state.playbackMode == PlaybackMode.NORMAL || !state.isPlaying)
+                TextButton(
+                    onClick = {
+                        onBack()
+                    }
                 ) {
-                    Icon(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .rotate(180f),
-                        imageVector = Icons.Default.PlayArrow,
-                        contentDescription = "Play reversed button"
-                    )
-                }
-
-                IconButton(onClick = {
-                    viewModel.pause()
-                },
-                    enabled = state.isPlaying
-                ) {
-                    Icon(
-                        modifier = Modifier
-                            .size(24.dp),
-                        painter = painterResource(R.drawable.pauseicon),
-                        contentDescription = "Pause button"
-                    )
-                }
-
-                IconButton(onClick = {
-                    viewModel.playNormal()
-                },
-                    enabled = state.currentTrack != null && (state.playbackMode == PlaybackMode.REVERSED || !state.isPlaying)
-                ) {
-                    Icon(
-                        modifier = Modifier
-                            .size(48.dp),
-                        imageVector = Icons.Default.PlayArrow,
-                        contentDescription = "Play button"
-                    )
+                    Text("Back")
                 }
             }
 
-            if (state.isPreparingReverse) {
-                CircularProgressIndicator()
-                Text("Preparing reversed version...")
-            }
-
-            state.reverseError?.let { error ->
-                Text(
-                    text = error,
-                    color = MaterialTheme.colorScheme.error
-                )
-            }
-
-            Spacer(modifier = Modifier.height(32.dp))
-
-            Text("Playback speed: ${state.playbackSpeed}")
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            Column(
+                modifier
+                    .fillMaxSize()
+                    .weight(1f),
+                verticalArrangement = Arrangement.SpaceEvenly,
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                LazyRow(
-                    horizontalArrangement = Arrangement.Start
-                ) {
-                    items(
-                        items = listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 3f, 4f)
-                    ) { speed ->
-                        Button(
-                            modifier = Modifier.padding(horizontal = 8.dp),
-                            onClick = {
-                                viewModel.setPlayBackSpeed(speed)
-                            },
-                            enabled = state.currentTrack != null
-                        ) {
-                            Text("${speed}x")
+                Text(text = "Now Playing")
+
+                Spacer(modifier = Modifier.height(32.dp))
+
+                Text(
+                    text = state.preparedTrack?.originalTrack?.title ?: "No track selected"
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = state.preparedTrack?.originalTrack?.artist ?: "Unknown artist"
+                )
+
+                Spacer(modifier = Modifier.height(32.dp))
+
+                if (state.isBuffering) {
+                    Text("Loading...")
+                } else {
+                    Text(
+                        text = if (!state.isPlaying) "Paused" else when (state.playbackMode) {
+                            PlaybackMode.NORMAL -> "Playing"
+                            PlaybackMode.REVERSED -> "Reversing"
                         }
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Slider(
+                    value = sliderPosition.coerceIn(
+                        0f,
+                        state.durationMs.coerceAtLeast(1L).toFloat()
+                    ),
+                    onValueChange = {
+                        isSeeking = true
+                        sliderPosition = it
+                    },
+                    onValueChangeFinished = {
+                        viewModel.seekTo(sliderPosition.toLong())
+                        isSeeking = false
+                    },
+                    valueRange = 0f..state.durationMs.coerceAtLeast(1L).toFloat(),
+                    enabled = state.currentTrack != null &&
+                            state.durationMs > 0L,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(formatTime(state.positionMs))
+                    Text(formatTime(state.durationMs))
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(
+                        onClick = {
+                            viewModel.playReversed()
+                        },
+                        enabled = state.preparedTrack != null && (state.playbackMode == PlaybackMode.NORMAL || !state.isPlaying)
+                    ) {
+                        Icon(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .rotate(180f),
+                            imageVector = Icons.Default.PlayArrow,
+                            contentDescription = "Play reversed button"
+                        )
+                    }
+
+                    IconButton(
+                        onClick = {
+                            viewModel.pause()
+                        },
+                        enabled = state.isPlaying
+                    ) {
+                        Icon(
+                            modifier = Modifier
+                                .size(24.dp),
+                            painter = painterResource(R.drawable.pauseicon),
+                            contentDescription = "Pause button"
+                        )
+                    }
+
+                    IconButton(
+                        onClick = {
+                            viewModel.playNormal()
+                        },
+                        enabled = state.currentTrack != null && (state.playbackMode == PlaybackMode.REVERSED || !state.isPlaying)
+                    ) {
+                        Icon(
+                            modifier = Modifier
+                                .size(48.dp),
+                            imageVector = Icons.Default.PlayArrow,
+                            contentDescription = "Play button"
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(32.dp))
+
+                Text("Playback speed: ${state.playbackSpeed}")
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    LazyRow(
+                        horizontalArrangement = Arrangement.Start
+                    ) {
+                        items(
+                            items = listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 3f, 4f)
+                        ) { speed ->
+                            Button(
+                                modifier = Modifier.padding(horizontal = 8.dp),
+                                onClick = {
+                                    viewModel.setPlayBackSpeed(speed)
+                                },
+                                enabled = state.currentTrack != null
+                            ) {
+                                Text("${speed}x")
+                            }
+                        }
+                    }
+                }
+
+                Row (
+                    modifier = Modifier
+                        .padding(vertical = 8.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (state.isPreparingReverse) {
+                        CircularProgressIndicator()
+                        Text("Preparing reversed version...")
+                    }
+                    Spacer(modifier = Modifier.padding(8.dp))
+                    state.reverseError?.let { error ->
+                        Text(
+                            text = error,
+                            color = MaterialTheme.colorScheme.error
+                        )
                     }
                 }
             }
