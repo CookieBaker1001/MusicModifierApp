@@ -43,6 +43,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import se.springer.musicmodifier.R
 import se.springer.musicmodifier.playback.PlaybackMode
+import se.springer.musicmodifier.presentation.components.SpeedButton
 
 @Composable
 fun PlayerScreen(
@@ -218,24 +219,37 @@ fun PlayerScreen(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                Column (
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.SpaceEvenly
                 ) {
                     LazyRow(
                         horizontalArrangement = Arrangement.Start
                     ) {
                         items(
-                            items = listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 3f, 4f)
+                            items = listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f)
                         ) { speed ->
-                            Button(
-                                modifier = Modifier.padding(horizontal = 8.dp),
-                                onClick = {
+                            SpeedButton(
+                                speed,
+                                speedChange = {
                                     viewModel.setPlayBackSpeed(speed)
-                                },
-                                enabled = state.currentTrack != null
-                            ) {
-                                Text("${speed}x")
-                            }
+                                }
+                            )
+                        }
+                    }
+
+                    LazyRow(
+                        horizontalArrangement = Arrangement.Start
+                    ) {
+                        items(
+                            items = listOf(1.5f, 1.75f, 2f, 3f, 4f)
+                        ) { speed ->
+                            SpeedButton(
+                                speed,
+                                speedChange = {
+                                    viewModel.setPlayBackSpeed(speed)
+                                }
+                            )
                         }
                     }
                 }
