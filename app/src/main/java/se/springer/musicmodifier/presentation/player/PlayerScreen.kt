@@ -149,7 +149,7 @@ fun PlayerScreen(
                         isSeeking = false
                     },
                     valueRange = 0f..state.durationMs.coerceAtLeast(1L).toFloat(),
-                    enabled = state.currentTrack != null &&
+                    enabled = (state.currentTrack != null || state.preparedTrack != null) &&
                             state.durationMs > 0L,
                     modifier = Modifier.fillMaxWidth()
                 )

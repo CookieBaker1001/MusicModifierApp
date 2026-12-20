@@ -60,6 +60,11 @@ class AudioPlayerManager(
         _playbackState.value = PlaybackState(
             currentTrack = track
         )
+
+        player.setMediaItem(MediaItem.fromUri(track.fileUri))
+        player.prepare()
+
+        loadedMode = PlaybackMode.NORMAL
     }
 
     fun setPreparedTrack(track: PreparedAudioTrack) {
