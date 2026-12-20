@@ -50,6 +50,29 @@ fun LibraryScreen(
     }
 
     Scaffold { paddingValues ->
+
+        uiState.value.preparationError?.let { error ->
+            Text(
+                text = error,
+                color = MaterialTheme.colorScheme.error
+            )
+        }
+
+        if (uiState.value.isPreparingTrack) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                CircularProgressIndicator()
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Preparing ${uiState.value.preparingTrackTitle}..."
+                )
+            }
+        }
+
         Column(modifier = Modifier
             .fillMaxSize()
             .padding(paddingValues)
@@ -71,7 +94,7 @@ fun LibraryScreen(
                 TextButton(
                     onClick = {
                         onPlayerMove()
-                    }
+                    },
                 ) {
                     Text("Player")
                 }
@@ -175,7 +198,7 @@ fun LibraryScreen(
 
                     else -> {
                         LazyColumn(
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             items(
                                 items = uiState.value.tracks,
@@ -188,7 +211,8 @@ fun LibraryScreen(
                                     },
                                     onDelete = {
                                         onDeleteTrack(track)
-                                    }
+                                    },
+                                    isEnabled = !uiState.value.isPreparingTrack
                                 )
                             }
                         }

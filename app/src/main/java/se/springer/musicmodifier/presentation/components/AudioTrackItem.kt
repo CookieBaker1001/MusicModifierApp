@@ -35,12 +35,13 @@ import se.springer.musicmodifier.data.model.AudioTrack
 fun AudioTrackItem(
     track: AudioTrack,
     onPlay: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    isEnabled: Boolean
 ) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onPlay),
+            .clickable(onClick = {if (isEnabled) onPlay()}),
         elevation = CardDefaults.cardElevation(
             defaultElevation = 2.dp
         )

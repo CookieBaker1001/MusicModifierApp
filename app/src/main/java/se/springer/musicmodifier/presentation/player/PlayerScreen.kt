@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import se.springer.musicmodifier.playback.PlaybackMode
 
 @Composable
 fun PlayerScreen(
@@ -33,7 +34,6 @@ fun PlayerScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    //val state by viewModel.playbackState.collectAsState()
     val state by viewModel.playbackState.collectAsStateWithLifecycle()
 
     var sliderPosition by remember {
@@ -73,13 +73,13 @@ fun PlayerScreen(
             Spacer(modifier = Modifier.height(32.dp))
 
             Text(
-                text = state.currentTrack?.title ?: "No track selected"
+                text = state.preparedTrack?.originalTrack?.title ?: "No track selected"
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = state.currentTrack?.artist ?: "Unknown artist"
+                text = state.preparedTrack?.originalTrack?.artist ?: "Unknown artist"
             )
 
             Spacer(modifier = Modifier.height(32.dp))
@@ -88,7 +88,10 @@ fun PlayerScreen(
                 Text("Loading...")
             } else {
                 Text(
-                    text = if (state.isPlaying) "Playing" else "Paused"
+                    text = if (!state.isPlaying) "Paused" else when (state.playbackMode) {
+                        PlaybackMode.NORMAL -> "Playing"
+                        PlaybackMode.REVERSED -> "Reversing"
+                    }
                 )
             }
 
@@ -108,7 +111,7 @@ fun PlayerScreen(
                     isSeeking = false
                 },
                 valueRange = 0f..state.durationMs.coerceAtLeast(1L).toFloat(),
-                enabled = state.currentTrack != null &&
+                enabled = state.preparedTrack != null &&
                         state.durationMs > 0L,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -123,20 +126,53 @@ fun PlayerScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            Button(
-                onClick = {
-                    if (state.isPlaying) {
-                        viewModel.pause()
-                    } else {
-                        viewModel.resume()
-                    }
-                },
-                enabled = state.currentTrack != null
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    if (state.isPlaying) "Pause" else "Play"
-                )
+                Button(
+                    onClick = {
+                        viewModel.playNormal()
+                    },
+                    enabled = state.preparedTrack != null
+                ) {
+                    Text(text = "Play")
+                }
+
+                Button(
+                    onClick = {
+                        viewModel.pause()
+                    },
+                    enabled = state.preparedTrack != null && state.isPlaying
+                ) {
+                    Text(text = "Pause")
+                }
+
+                Button(
+                    onClick = {
+                        viewModel.playReversed()
+                    },
+                    enabled = state.preparedTrack != null
+                ) {
+                    Text(text = "Reverse")
+                }
             }
+
+//            Button(
+//                onClick = {
+//                    if (state.isPlaying) {
+//                        viewModel.pause()
+//                    } else {
+//                        viewModel.resume()
+//                    }
+//                },
+//                enabled = state.currentTrack != null
+//            ) {
+//                Text(
+//                    if (state.isPlaying) "Pause" else "Play"
+//                )
+//            }
 
             Spacer(modifier = Modifier.height(32.dp))
 
@@ -158,7 +194,7 @@ fun PlayerScreen(
                             onClick = {
                                 viewModel.setPlayBackSpeed(speed)
                             },
-                            enabled = state.currentTrack != null
+                            enabled = state.preparedTrack != null
                         ) {
                             Text("${speed}x")
                         }

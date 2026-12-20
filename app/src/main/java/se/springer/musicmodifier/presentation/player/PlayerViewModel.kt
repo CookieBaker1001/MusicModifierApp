@@ -6,6 +6,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import se.springer.musicmodifier.data.model.AudioTrack
+import se.springer.musicmodifier.data.model.PreparedAudioTrack
 import se.springer.musicmodifier.playback.AudioPlayerManager
 
 class PlayerViewModel(
@@ -22,16 +23,20 @@ class PlayerViewModel(
         }
     }
 
-    fun playTrack(track: AudioTrack) {
+    fun playTrack(track: PreparedAudioTrack) {
         audioPlayerManager.play(track)
+    }
+
+    fun playNormal() {
+        audioPlayerManager.playNormal()
+    }
+
+    fun playReversed() {
+        audioPlayerManager.playReverse()
     }
 
     fun pause() {
         audioPlayerManager.pause()
-    }
-
-    fun resume() {
-        audioPlayerManager.resume()
     }
 
     fun seekTo(positionMs: Long) {
@@ -43,7 +48,7 @@ class PlayerViewModel(
     }
 
     fun stopIfPlaying(track: AudioTrack) {
-        if (playbackState.value.currentTrack?.id == track.id) {
+        if (playbackState.value.preparedTrack?.originalTrack?.id == track.id) {
             audioPlayerManager.stop()
         }
     }

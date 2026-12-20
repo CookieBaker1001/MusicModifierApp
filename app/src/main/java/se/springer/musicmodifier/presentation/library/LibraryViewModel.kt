@@ -14,6 +14,7 @@ import se.springer.musicmodifier.domain.repository.AudioRepository
 class LibraryViewModel (
     private val repository: AudioRepository
 ) : ViewModel() {
+
     private val _uiState = MutableStateFlow(LibraryUiState())
     val uiState: StateFlow<LibraryUiState> = _uiState.asStateFlow()
 
@@ -111,6 +112,45 @@ class LibraryViewModel (
                     it.copy(error = "Failed to delete track: ${e.message}")
                 }
             }
+        }
+    }
+
+    fun prepareTrack(track: AudioTrack) {
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    isPreparingTrack = true,
+                    preparingTrackTitle = track.title,
+                    preparedTrack = null,
+                    preparationError = null
+                )
+            }
+
+            try {
+                val preparedTrack = repository.prepareTrack(track)
+
+                _uiState.update {
+                    it.copy(
+                        isPreparingTrack = false,
+                        preparingTrackTitle = null,
+                        preparedTrack = preparedTrack
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isPreparingTrack = false,
+                        preparingTrackTitle = null,
+                        preparationError = "Could not prepare track: ${e.message}"
+                    )
+                }
+            }
+        }
+    }
+
+    fun clearPreparedTrack() {
+        _uiState.update {
+            it.copy(preparedTrack = null)
         }
     }
 }
