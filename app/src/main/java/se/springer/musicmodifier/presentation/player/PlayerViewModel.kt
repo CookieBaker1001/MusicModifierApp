@@ -29,6 +29,11 @@ class PlayerViewModel(
     }
 
     fun selectTrack(track: AudioTrack) {
+
+        val currentTrack = audioPlayerManager.playbackState.value.currentTrack
+        if (currentTrack != null && currentTrack.id == track.id)
+            return
+
         reversePreparationJob?.cancel()
 
         audioPlayerManager.selectTrack(track)
