@@ -9,6 +9,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import se.springer.musicmodifier.presentation.edittrack.EditTrackViewModel
+import se.springer.musicmodifier.presentation.edittrack.EditTrackViewModelFactory
 import se.springer.musicmodifier.presentation.library.LibraryViewModel
 import se.springer.musicmodifier.presentation.library.LibraryViewModelFactory
 import se.springer.musicmodifier.presentation.navigation.MusicQuizApp
@@ -26,6 +28,10 @@ class MainActivity : ComponentActivity() {
         PlayerViewModelFactory(applicationContext)
     }
 
+    private val editTrackViewModel: EditTrackViewModel by viewModels {
+        EditTrackViewModelFactory(applicationContext)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -33,7 +39,8 @@ class MainActivity : ComponentActivity() {
             MusicModifierTheme {
                 MusicQuizApp(
                     libraryViewModel = libraryViewModel,
-                    playerViewModel = playerViewModel
+                    playerViewModel = playerViewModel,
+                    editTrackViewModel = editTrackViewModel
                 )
             }
         }

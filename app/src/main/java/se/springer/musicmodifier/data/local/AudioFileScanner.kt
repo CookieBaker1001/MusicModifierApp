@@ -18,9 +18,6 @@ class AudioFileScanner(
     );
 
     fun scan(): List<AudioTrack> {
-//        val musicDirectory = context.getExternalFilesDir(
-//            Environment.DIRECTORY_MUSIC
-//        ) ?: return emptyList()
 
         val musicDirectory = File(context.filesDir, "music");
 

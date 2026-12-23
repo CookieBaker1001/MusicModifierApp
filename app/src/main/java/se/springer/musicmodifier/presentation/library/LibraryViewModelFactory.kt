@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import se.springer.musicmodifier.data.local.AudioFileRepository
 import se.springer.musicmodifier.data.local.AudioFileScanner
 import se.springer.musicmodifier.data.local.AudioStorageManager
+import se.springer.musicmodifier.data.local.TrackMetadataManager
 import se.springer.musicmodifier.data.processing.AudioReverser
 import se.springer.musicmodifier.domain.repository.AudioRepository
 
@@ -22,10 +23,12 @@ class LibraryViewModelFactory (
             val scanner = AudioFileScanner(appContext)
             val storageManager = AudioStorageManager(appContext)
             val audioReverser = AudioReverser(appContext)
+            val metadataManager = TrackMetadataManager(appContext)
             val repository = AudioFileRepository(
                 scanner = scanner,
                 storageManager = storageManager,
-                audioReverser = audioReverser
+                audioReverser = audioReverser,
+                metadataManager = metadataManager
             )
 
             return LibraryViewModel(repository) as T

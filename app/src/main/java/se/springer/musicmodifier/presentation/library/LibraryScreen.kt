@@ -35,7 +35,8 @@ fun LibraryScreen(
     viewModel: LibraryViewModel,
     onTrackSelected: (AudioTrack) -> Unit,
     onPlayerMove: () -> Unit,
-    onDeleteTrack: (AudioTrack) -> Unit
+    onDeleteTrack: (AudioTrack) -> Unit,
+    onEditTrack: (AudioTrack) -> Unit
 ) {
     val uiState = viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -190,6 +191,9 @@ fun LibraryScreen(
                                     },
                                     onDelete = {
                                         onDeleteTrack(track)
+                                    },
+                                    onEdit = {
+                                        onEditTrack(track)
                                     },
                                     isEnabled = !uiState.value.isPreparingTrack
                                 )

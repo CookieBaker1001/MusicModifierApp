@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -33,6 +34,7 @@ fun AudioTrackItem(
     track: AudioTrack,
     onPlay: () -> Unit,
     onDelete: () -> Unit,
+    onEdit: () -> Unit,
     isEnabled: Boolean
 ) {
     val showAlert: Boolean = false;
@@ -82,6 +84,13 @@ fun AudioTrackItem(
                     text = track.artist ?: "Unknown artist",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            IconButton(onClick = { onEdit() }) {
+                Icon(
+                    imageVector = Icons.Default.Build,
+                    contentDescription = "Edit track"
                 )
             }
 
