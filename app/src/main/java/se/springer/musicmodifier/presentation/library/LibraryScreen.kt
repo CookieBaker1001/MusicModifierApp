@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -71,6 +72,10 @@ fun LibraryScreen(
                 tracks.sortedBy { it.importedAt }
 
         }
+    }
+
+    var trackPendingDeletion by remember {
+        mutableStateOf<AudioTrack?>(null)
     }
 
     Scaffold { paddingValues ->
@@ -222,7 +227,7 @@ fun LibraryScreen(
                                         onTrackSelected(track)
                                     },
                                     onDelete = {
-                                        onDeleteTrack(track)
+                                        trackPendingDeletion = track
                                     },
                                     onEdit = {
                                         onEditTrack(track)
@@ -230,6 +235,43 @@ fun LibraryScreen(
                                     isEnabled = !uiState.value.isPreparingTrack
                                 )
                             }
+                        }
+
+                        trackPendingDeletion?.let { track ->
+                            AlertDialog(
+                                onDismissRequest = {
+                                    trackPendingDeletion = null
+                                },
+                                title = {
+                                    Text("Delete song?")
+                                },
+                                text = {
+                                    Text("Are you sure you want to delete \"${track.title}\"?")
+                                },
+                                confirmButton = {
+                                    TextButton(
+                                        onClick = {
+                                            onDeleteTrack(track)
+                                            trackPendingDeletion = null
+                                        }
+                                    ) {
+                                        Text(
+                                            "Delete",
+                                            color = MaterialTheme.colorScheme.error
+                                        )
+                                    }
+                                },
+
+                                dismissButton = {
+                                    TextButton(
+                                        onClick = {
+                                            trackPendingDeletion = null
+                                        }
+                                    ) {
+                                        Text("Cancel")
+                                    }
+                                }
+                            )
                         }
                     }
                 }

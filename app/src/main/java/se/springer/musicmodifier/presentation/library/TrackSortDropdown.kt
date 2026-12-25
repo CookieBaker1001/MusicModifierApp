@@ -37,7 +37,7 @@ fun TrackSortDropdown(
                 expanded = !expanded
             }
         ) {
-            Text("Sorting by: ${selectedOption.label}")
+            Text("Sorting by:\n${selectedOption.label}")
         }
 
         ExposedDropdownMenu(
