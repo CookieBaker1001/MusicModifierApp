@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -41,8 +42,7 @@ fun AudioTrackItem(
 
     Card(
         modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = {if (isEnabled) onPlay()}),
+            .fillMaxWidth(),
         elevation = CardDefaults.cardElevation(
             defaultElevation = 2.dp
         )
@@ -56,15 +56,16 @@ fun AudioTrackItem(
             Box(
                 modifier = Modifier
                     .size(52.dp)
+                    .clickable(onClick = {if (isEnabled) onPlay()})
                     .background(
                         MaterialTheme.colorScheme.secondaryContainer,
                         RoundedCornerShape(8.dp)
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = "♪",
-                    style = MaterialTheme.typography.headlineMedium
+                Icon(
+                    imageVector = Icons.Default.PlayArrow,
+                    contentDescription = "Play track"
                 )
             }
 
