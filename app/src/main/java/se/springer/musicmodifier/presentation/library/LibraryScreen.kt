@@ -22,6 +22,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -29,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import se.springer.musicmodifier.data.model.AudioTrack
 import se.springer.musicmodifier.presentation.components.AudioTrackItem
+import se.springer.musicmodifier.presentation.components.TrackSortOption
 
 @Composable
 fun LibraryScreen(
@@ -40,11 +45,31 @@ fun LibraryScreen(
 ) {
     val uiState = viewModel.uiState.collectAsStateWithLifecycle()
 
+    val tracks = uiState.value.tracks
+
     val audioPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
         uri?.let {
             viewModel.importAudioFile(it)
+        }
+    }
+
+    var sortOption by remember {
+        mutableStateOf(TrackSortOption.TITLE)
+    }
+
+    val sortedTracks = remember(tracks, sortOption) {
+        when (sortOption) {
+            TrackSortOption.ID ->
+                tracks.sortedBy { it.id }
+            TrackSortOption.TITLE ->
+                tracks.sortedBy { it.title }
+            TrackSortOption.NEWEST_FIRST ->
+                tracks.sortedByDescending { it.importedAt }
+            TrackSortOption.OLDEST_FIRST ->
+                tracks.sortedBy { it.importedAt }
+
         }
     }
 
@@ -71,6 +96,13 @@ fun LibraryScreen(
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                TrackSortDropdown(
+                    selectedOption = sortOption,
+                    onOptionSelected = { sortOption = it }
+                )
+
+                Spacer(modifier = Modifier.weight(1f))
+
                 TextButton(
                     onClick = {
                         onPlayerMove()
@@ -162,7 +194,7 @@ fun LibraryScreen(
                         }
                     }
 
-                    uiState.value.tracks.isEmpty() -> {
+                    tracks.isEmpty() -> {
                         Box(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center
@@ -181,8 +213,8 @@ fun LibraryScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             items(
-                                items = uiState.value.tracks,
-                                key = { track -> track.id }
+                                items = sortedTracks,
+                                key = { sortedTrack -> sortedTrack.id }
                             ) { track ->
                                 AudioTrackItem(
                                     track = track,

@@ -36,7 +36,8 @@ class AudioFileScanner(
                 AudioTrack(
                     id = file.absolutePath,
                     title = file.nameWithoutExtension,
-                    fileUri = Uri.fromFile(file)
+                    fileUri = Uri.fromFile(file),
+                    importedAt = file.lastModified()
                 )
             }
             ?: emptyList();

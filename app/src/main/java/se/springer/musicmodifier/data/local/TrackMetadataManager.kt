@@ -31,7 +31,8 @@ class TrackMetadataManager(
                 title = item.getString("title"),
                 artist = item.optString("artist").takeIf { it.isNotBlank() },
                 album = item.optString("album").takeIf { it.isNotBlank() },
-                lyrics = item.optString("lyrics").takeIf { it.isNotBlank() }
+                lyrics = item.optString("lyrics").takeIf { it.isNotBlank() },
+                importedAt = item.optLong("importedAt", 0L)
             )
         }
     }
@@ -71,6 +72,7 @@ class TrackMetadataManager(
                     put("artist", track.artist)
                     put("album", track.album)
                     put("lyrics", track.lyrics)
+                    put("importedAt", track.importedAt)
                 }
             )
         }

@@ -29,7 +29,10 @@ class AudioFileRepository(
                         title = savedMetadata.title,
                         artist = savedMetadata.artist,
                         album = savedMetadata.album,
-                        lyrics = savedMetadata.lyrics
+                        lyrics = savedMetadata.lyrics,
+                        importedAt = savedMetadata.importedAt.takeIf {
+                            it > 0L
+                        } ?: track.importedAt
                     )
                 } else {
                     track
@@ -46,14 +49,16 @@ class AudioFileRepository(
             val track = AudioTrack(
                 id = importedFile.absolutePath,
                 title = importedFile.nameWithoutExtension,
-                fileUri = Uri.fromFile(importedFile)
+                fileUri = Uri.fromFile(importedFile),
+                importedAt = importedFile.lastModified()
             )
 
             try {
                 metadataManager.saveMetadata(
                     TrackMetadata(
                         id = importedFile.absolutePath,
-                        title = importedFile.nameWithoutExtension
+                        title = importedFile.nameWithoutExtension,
+                        importedAt = track.importedAt
                     )
                 )
 
@@ -95,7 +100,8 @@ class AudioFileRepository(
                         title = track.title,
                         artist = track.artist,
                         album = track.album,
-                        lyrics = track.lyrics
+                        lyrics = track.lyrics,
+                        importedAt = track.importedAt
                     )
                 )
 

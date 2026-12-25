@@ -5,5 +5,6 @@ data class TrackMetadata(
     val title: String,
     val artist: String? = null,
     val album: String? = null,
-    val lyrics: String? = null
+    val lyrics: String? = null,
+    val importedAt: Long = 0L
 )
